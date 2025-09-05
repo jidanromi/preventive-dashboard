@@ -2,19 +2,60 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Preventive Dashboard</title>
+    <title>Dashboard Preventive JIG</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="" />
     <meta name="author" content="notgoodsolution" />
     <link rel="shortcut icon" type="image/png" href="img/ico.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
 
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/dashboard.css" />
     <link rel="stylesheet" href="css/bootstrap.css" />
     <link rel="stylesheet" href="owlcarousel/assets/owl.carousel.min.css" />
-
     <script src="js/jquery.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.rawgit.com/aterrien/jQuery-Knob/master/dist/jquery.knob.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="owlcarousel/owl.carousel.js"></script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js"></script>
   </head>
   <body>
     <header>
@@ -24,20 +65,16 @@
             <tr>
               <td style="text-align: left; width: 30%">
                 <img
-                  src="img/aisin.svg"
+                  src="img/aisin-loggo.svg"
                   style="max-width: 80%"
                   alt="loggo-aisin"
                 />
               </td>
               <td style="text-align: center">
                 <div class="dropdown">
-                  <h1>PREVENTIVE <span id="type"><%= data.type %></span></h1>
-                  <div class="dropdown-content">
-                    <li><a href="/diesstamping">STAMPING</a></li>
-                    <li><a href="/diesdoorframe">DOORFRAME</a></li>
-                    <li><a href="/mold">MOLD</a></li>
-                    <li><a href="/jig">JIG</a></li>
-                  </div>
+                  <h1>
+                    DASHBOARD PREVENTIVE <span id="type"><%= data.type %></span>
+                  </h1>
                 </div>
               </td>
               <td style="text-align: right; width: 30%">
@@ -49,28 +86,377 @@
       </div>
     </header>
 
-    <div style="padding-top: 70px"></div>
+    <div style="padding-top: 0px"></div>
 
     <section>
-      <div class="owl-carousel"></div>
+      <div class="chart-knob-container">
+        <!-- Pie Chart -->
+        <div class="chart-section">
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: flex-start;
+              color: white;
+              margin-bottom: 10px;
+            "
+          >
+            <h2 class="erp-monitoring-title" style="margin: 9px 0 0 0">
+              UNIT PART Monitoring
+            </h2>
+            <h2 id="totalJigDisplay" style="margin: 10px 0 0 70px">
+              TOTAL JIG: 0
+            </h2>
+          </div>
+
+          <!-- Radar Chart -->
+          <div class="radar-chart-container">
+            <canvas id="preventiveChart" width="3000" height="3000"></canvas>
+          </div>
+          <div class="radar-chart-legend">
+            <div class="legend-item">
+              <span
+                class="legend-color"
+                style="background-color: #ff0000"
+              ></span>
+              <span class="legend-label">Must Preventive</span>
+            </div>
+            <div class="legend-item">
+              <span
+                class="legend-color"
+                style="background-color: #ffa500"
+              ></span>
+              <span class="legend-label">Preventive Soon</span>
+            </div>
+            <div class="legend-item">
+              <span
+                class="legend-color"
+                style="background-color: #007bff"
+              ></span>
+              <span class="legend-label">On Monitor</span>
+            </div>
+            <div class="legend-item">
+              <span
+                class="legend-color"
+                style="background-color: #28a745"
+              ></span>
+              <span class="legend-label">Done Wait Approval</span>
+            </div>
+            <div class="legend-item">
+              <span
+                class="legend-color"
+                style="background-color: #ffffff"
+              ></span>
+              <span class="legend-label">Abnormal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Knob Section Clutch Cover -->
+        <div class="knob-grid">
+          <div class="knob-group">
+            <canvas id="clutchCoverChart" width="200" height="200"></canvas>
+            <div id="clutchCoverDescriptions" class="chart-descriptions">
+              <div
+                class="description-item blue clickable-status"
+                data-category="Clutch Cover"
+                data-status-code="3"
+                data-work-centers="ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS02,MADS03,MADS04"
+              >
+                ON MONITOR: <span id="clutchCoverOnMonitor">0</span> JIG
+              </div>
+              <div
+                class="description-item orange clickable-status"
+                data-category="Clutch Cover"
+                data-status-code="2"
+                data-work-centers="ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS03,MADS04"
+              >
+                PREVENTIVE SOON:
+                <span id="clutchCoverPreventiveSoon">0</span> JIG
+              </div>
+              <div
+                class="description-item red clickable-status"
+                data-category="Clutch Cover"
+                data-status-code="1"
+                data-work-centers="ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS03,MADS04"
+              >
+                MUST PREVENTIVE:
+                <span id="clutchCoverMustPreventive">0</span> JIG
+              </div>
+              <div
+                class="description-item green clickable-status"
+                data-category="Clutch Cover"
+                data-status-code="4"
+                data-work-centers="ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS03,MADS04"
+              >
+                DONE WAIT APPROVAL:
+                <span id="clutchCoverDoneWaitApproval">0</span> JIG
+              </div>
+              <div
+                class="description-item black clickable-status"
+                data-category="Clutch Cover"
+                data-status-code="5"
+                data-work-centers="ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS03,MADS04"
+              >
+                ABNORMAL: <span id="clutchCoverAbnormal">0</span> JIG
+              </div>
+            </div>
+          </div>
+
+          <!-- Knob Section Clutch Disc -->
+          <div class="knob-group">
+            <canvas id="clutchDiscChart" width="150" height="150"></canvas>
+            <div id="clutchDiscDescriptions" class="chart-descriptions">
+              <div
+                class="description-item blue clickable-status"
+                data-category="Clutch Disc"
+                data-status-code="3"
+                data-work-centers="ASCD01,ASCD02,ASCD03,ASCD04,ASCD05,HTDS01,HTDS02,HTDS03,HTDS04"
+              >
+                ON MONITOR: <span id="clutchDiscOnMonitor">0</span> JIG
+              </div>
+              <div
+                class="description-item orange clickable-status"
+                data-category="Clutch Disc"
+                data-status-code="2"
+                data-work-centers="ASCD01,ASCD02,ASCD03,ASCD04,ASCD05,HTDS01,HTDS02,HTDS03,HTDS04"
+              >
+                PREVENTIVE SOON:
+                <span id="clutchDiscPreventiveSoon">0</span> JIG
+              </div>
+              <div
+                class="description-item red clickable-status"
+                data-category="Clutch Disc"
+                data-status-code="1"
+                data-work-centers="ASCD01,ASCD02,ASCD03,ASCD04,ASCD05,HTDS01,HTDS02,HTDS03,HTDS04"
+              >
+                MUST PREVENTIVE:
+                <span id="clutchDiscMustPreventive">0</span> JIG
+              </div>
+              <div
+                class="description-item green clickable-status"
+                data-category="Clutch Disc"
+                data-status-code="4"
+                data-work-centers="ASCD01,ASCD02,ASCD03,ASCD04,ASCD05,HTDS01,HTDS02,HTDS03,HTDS04"
+              >
+                DONE WAIT APPROVAL:
+                <span id="clutchDiscDoneWaitApproval">0</span> JIG
+              </div>
+              <div
+                class="description-item black clickable-status"
+                data-category="Clutch Disc"
+                data-status-code="5"
+                data-work-centers="ASCD01,ASCD02,ASCD03,ASCD04,ASCD05,HTDS01,HTDS02,HTDS03,HTDS04"
+              >
+                ABNORMAL: <span id="clutchDiscAbnormal">0</span> JIG
+              </div>
+            </div>
+          </div>
+          <!-- Knob Section Hybrid Part -->
+          <div class="knob-group">
+            <canvas id="hybridPartChart" width="150" height="150"></canvas>
+            <div id="hybridDescriptions" class="chart-descriptions">
+              <div
+                class="description-item blue clickable-status"
+                data-category="Hybrid Part"
+                data-status-code="3"
+                data-work-centers="ASHV01,ASHV02"
+              >
+                ON MONITOR: <span id="hybridPartOnMonitor">0</span> JIG
+              </div>
+              <div
+                class="description-item orange clickable-status"
+                data-category="Hybrid Part"
+                data-status-code="2"
+                data-work-centers="ASHV01"
+              >
+                PREVENTIVE SOON:
+                <span id="hybridPartPreventiveSoon">0</span> JIG
+              </div>
+              <div
+                class="description-item red clickable-status"
+                data-category="Hybrid Part"
+                data-status-code="1"
+                data-work-centers="ASHV01"
+              >
+                MUST PREVENTIVE:
+                <span id="hybridPartMustPreventive">0</span> JIG
+              </div>
+              <div
+                class="description-item green clickable-status"
+                data-category="Hybrid Part"
+                data-status-code="4"
+                data-work-centers="ASHV01"
+              >
+                DONE WAIT APPROVAL:
+                <span id="hybridPartDoneWaitApproval">0</span> JIG
+              </div>
+              <div
+                class="description-item black clickable-status"
+                data-category="Hybrid Part"
+                data-status-code="5"
+                data-work-centers="ASHV01"
+              >
+                ABNORMAL: <span id="hybridPartAbnormal">0</span> JIG
+              </div>
+            </div>
+          </div>
+
+          <!-- Knob Section Intake Manifold -->
+          <div class="knob-group">
+            <canvas id="intakeManifoldChart" width="150" height="150"></canvas>
+            <div id="intakeManifoldDescriptions" class="chart-descriptions">
+              <div
+                class="description-item blue clickable-status"
+                data-category="Intake Manifold"
+                data-status-code="3"
+                data-work-centers="ASIM01,ASIM02,ASIM03,ASIM04,ASIM05"
+              >
+                ON MONITOR: <span id="intakeManifoldOnMonitor">0</span> JIG
+              </div>
+              <div
+                class="description-item orange clickable-status"
+                data-category="Intake Manifold"
+                data-status-code="2"
+                data-work-centers="ASIM01,ASIM02,ASIM03,ASIM04,ASIM05"
+              >
+                PREVENTIVE SOON:
+                <span id="intakeManifoldPreventiveSoon">0</span> JIG
+              </div>
+              <div
+                class="description-item red clickable-status"
+                data-category="Intake Manifold"
+                data-status-code="1"
+                data-work-centers="ASIM01,ASIM02,ASIM03,ASIM04,ASIM05"
+              >
+                MUST PREVENTIVE:
+                <span id="intakeManifoldMustPreventive">0</span> JIG
+              </div>
+              <div
+                class="description-item green clickable-status"
+                data-category="Intake Manifold"
+                data-status-code="4"
+                data-work-centers="ASIM01,ASIM02,ASIM03,ASIM04,ASIM05"
+              >
+                DONE WAIT APPROVAL:
+                <span id="intakeManifoldDoneWaitApproval">0</span> JIG
+              </div>
+              <div
+                class="description-item black clickable-status"
+                data-category="Intake Manifold"
+                data-status-code="5"
+                data-work-centers="ASIM01,ASIM02,ASIM03,ASIM04,ASIM05"
+              >
+                ABNORMAL: <span id="intakeManifoldAbnormal">0</span> JIG
+              </div>
+            </div>
+          </div>
+          <!-- <div class="knob-group">
+              <canvas id="stampingChart" width="150" height="150"></canvas>
+              <div id="stampingTotal">0 JIG</div>
+              <p>Stamping</p>
+              <div id="stampingDescriptions" class="chart-descriptions">
+                <div class="description-item blue">ON MONITOR: <span id="stampingOnMonitor">0</span> JIG</div>
+                <div class="description-item orange">PREVENTIVE SOON: <span id="stampingPreventiveSoon">0</span> JIG</div>
+                <div class="description-item red">MUST PREVENTIVE: <span id="stampingMustPreventive">0</span> JIG</div>
+                <div class="description-item green">DONE WAIT APPROVAL: <span id="stampingDoneWaitApproval">0</span> JIG</div>
+                <div class="description-item black">ABNORMAL: <span id="stampingAbnormal">0</span> JIG</div>
+              </div>
+            </div> -->
+        </div>
+      </div>
+      <!-- table Must Preventive-->
+      <div id="mustPreventiveTables"></div>
     </section>
+    <!-- Clutch Cover Must Preventive Table -->
+    <div id="clutchCoverTable">
+      <!-- Tabel Clutch Cover - Must Preventive di sini -->
+    </div>
+
+    <!-- Clutch Disc Must Preventive Table -->
+    <div id="clutchDiscTable">
+      <!-- Tabel Clutch Disc - Must Preventive di sini -->
+    </div>
+
+    <!-- Hybrid Part Must Preventive Table -->
+    <div id="hybridPartTable">
+      <!-- Tabel Hybrid Part - Must Preventive di sini -->
+    </div>
+
+    <!-- Intake Manifold Must Preventive Table -->
+    <div id="intakeManifoldTable">
+      <!-- Tabel Intake Manifold - Must Preventive di sini -->
+    </div>
   </body>
-  <footer>
-    <div class="footer-flex">
-      <div class="danger" style="padding: 5px 0 5px 0">
-        <span>Need Preventive</span>
+
+  <!-- Tambahkan di bagian bawah body -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2><span id="modalTitle"></span></h2>
+
+      <!-- Search Input dan Filter -->
+      <div style="display: flex; gap: 10px; margin-bottom: 15px">
+        <select
+          id="modalSearchFilter"
+        >
+        </select>
+        <input
+          type="text"
+          id="modalSearchInput"
+          placeholder="Search all columns..."
+          style="
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            color: #fff;
+            background: #222;
+            font-size: 14px;
+          "
+        />
       </div>
-      <div class="warning" style="padding: 5px 0 5px 0">
-        <span>Preventive Soon</span>
-      </div>
-      <div class="primary" style="padding: 5px 0 5px 0">
-        <span>On Monitor</span>
+
+      <div class="modal-table-container">
+        <table id="detailTable">
+          <thead>
+            <tr>
+              <th>TOOL CODE</th>
+              <th>TOOL NAME</th>
+              <th>MODEL</th>
+              <th>LINE</th>
+              <th>STD STROKE</th>
+              <th>ACTUAL STROKE</th>
+              <th>PERCENTAGE</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody">
+            <!-- Data akan diisi via JavaScript -->
+          </tbody>
+        </table>
+        <!-- Tambahkan pesan "Data tidak ditemukan" -->
+        <div
+          id="noDataMessage"
+          style="
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #ff6b6b;
+            font-weight: bold;
+          "
+        >
+          Data tidak ditemukan
+        </div>
       </div>
     </div>
-  </footer>
+  </div>
+  <footer></footer>
 </html>
 
 <script>
+  $(function () {
+    $(".knob").knob(); // Inisialisasi jQuery Knob
+  });
   var type = document.getElementById("type").innerHTML;
 
   var current = new Date();
@@ -85,30 +471,1538 @@
   }, timeout);
 
   function formatNumber(num) {
-    return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,");
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function filterDataByStatus(data, statusCode, workCenters) {
+    const workCenterList = workCenters.split(","); // Pisahkan work centers berdasarkan koma
+
+    return data.filter((item) => {
+      // Cek status
+      if (item.STD_VS_ACT != statusCode) return false;
+
+      // Cek apakah work center ada dalam daftar
+      const itemCenters = item.CHR_WORK_CENTER.split(/\s*,\s*/); // Menghilangkan spasi ekstra
+      return itemCenters.some((wc) => workCenterList.includes(wc));
+    });
+  }
+
+  // Misalnya data yang ada di div seperti berikut
+  const workCentersStr =
+    "ASCC01,ASCC02,ASCC03,ASCC04,ASCC05,MADS01,MADS02,MADS02,MADS03,MADS04";
+
+  // Pisahkan berdasarkan koma
+  const workCenters = workCentersStr.split(",");
+  let originalData = [];
+
+  // Contoh menampilkan data ke modal
+  function showDetailModal(category, statusCode, statusText, workCenters) {
+    const modalTitle = document.getElementById("modalTitle");
+    const noDataMessage = document.getElementById("noDataMessage");
+    const table = document.getElementById("detailTable");
+
+    // Set judul modal
+    modalTitle.textContent = `${category} - ${statusText}`;
+
+    // Convert workCenters ke array
+    const workCenterArray = workCenters.split(",");
+
+    // Filter data berdasarkan status dan work center
+    currentModalData = originalData.filter(
+      (item) =>
+        item.STD_VS_ACT == statusCode &&
+        workCenterArray.some((wc) => item.CHR_WORK_CENTER.includes(wc))
+    );
+
+    // Update tabel dengan data yang difilter
+    renderModalTable(currentModalData);
+
+    // Atur tampilan awal
+    if (currentModalData.length === 0) {
+      noDataMessage.style.display = "block";
+      table.style.display = "none";
+    } else {
+      noDataMessage.style.display = "none";
+      table.style.display = "table";
+    }
+
+    // Reset input search dan filter
+    document.getElementById("modalSearchInput").value = "";
+    document.getElementById("modalSearchFilter").value = "toolName";
+
+    // Tampilkan modal
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  // Fungsi render tabel tetap sama
+  function renderModalTable(data) {
+    const tableBody = document.getElementById("detailTableBody");
+
+    tableBody.innerHTML = data
+      .map((item) => {
+        return `
+            <tr>
+                <td>${item.CHR_TOOL_CODE}</td>
+                <td>${item.CHR_TOOL_NAME}</td>
+                <td>${item.CHR_MODEL}</td>
+                <td>${item.CHR_WORK_CENTER}</td>
+                <td>${
+                  item.INT_STD_STROKE ? formatNumber(item.INT_STD_STROKE) : "-"
+                }</td>
+                <td>${
+                  item.INT_ACTUAL_STROKE
+                    ? formatNumber(item.INT_ACTUAL_STROKE)
+                    : "-"
+                }</td>
+                <td>${
+                  item.INT_STD_STROKE && item.INT_ACTUAL_STROKE
+                    ? (
+                        (item.INT_ACTUAL_STROKE / item.INT_STD_STROKE) *
+                        100
+                      ).toFixed(2) + "%"
+                    : "-"
+                }</td>
+            </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // Helper untuk menentukan class berdasarkan persentase
+  function getUsageClass(percentText) {
+    if (percentText === "-") return "";
+    const percent = parseFloat(percentText);
+    if (percent > 80) return "high-usage";
+    if (percent > 60) return "medium-usage";
+    return "";
+  }
+
+  // Update event listener
+  document.querySelectorAll(".clickable-status").forEach((element) => {
+    element.addEventListener("click", function () {
+      const category = this.getAttribute("data-category");
+      const statusCode = parseInt(this.getAttribute("data-status-code"));
+      const statusText = this.textContent.split(":")[0].trim();
+      const workCenters = this.getAttribute("data-work-centers");
+
+      // Memisahkan work centers menjadi array
+      const workCenterArray = workCenters.split(",");
+
+      showDetailModal(category, statusCode, statusText, workCenters);
+    });
+  });
+
+  // Tutup modal
+  document.querySelector(".close").addEventListener("click", () => {
+    document.getElementById("detailModal").style.display = "none";
+  });
+
+  // Fungsi untuk menutup modal
+  function closeModal() {
+    document.getElementById("detailModal").style.display = "none";
+  }
+
+  // Event listener untuk tombol ESC
+  document.addEventListener("keydown", function (event) {
+    const modal = document.getElementById("detailModal");
+    if (event.key === "Escape" && modal.style.display === "block") {
+      closeModal();
+    }
+  });
+
+  window.addEventListener("click", (event) => {
+    if (event.target === document.getElementById("detailModal")) {
+      document.getElementById("detailModal").style.display = "none";
+    }
+  });
+
+  // Tambahkan event listener ke setiap status On Monitoring
+  function setupStatusClickEvents() {
+    // Untuk Clutch Cover
+    document
+      .getElementById("clutchCoverOnMonitor")
+      .addEventListener("click", () => {
+        showDetailModal("Clutch Cover", "On Monitoring");
+      });
+
+    // Untuk Clutch Disc
+    document
+      .getElementById("clutchDiscOnMonitor")
+      .addEventListener("click", () => {
+        showDetailModal("Clutch Disc", "On Monitoring");
+      });
+
+    // Untuk Hybrid Part
+    document
+      .getElementById("hybridPartOnMonitor")
+      .addEventListener("click", () => {
+        showDetailModal("Hybrid Part", "On Monitoring");
+      });
+
+    // Untuk Intake Manifold
+    document
+      .getElementById("intakeManifoldOnMonitor")
+      .addEventListener("click", () => {
+        showDetailModal("Intake Manifold", "On Monitoring");
+      });
+  }
+
+  let isTyping = false;
+  let typingTimeout = null;
+
+  function generateMustPreventiveTable(data, category, workCenters) {
+    // Filter data sesuai kategori dan status Must Preventive (STD_VS_ACT === 1)
+    const filtered = data.filter(
+      (item) =>
+        item.STD_VS_ACT === 1 && workCenters.includes(item.CHR_WORK_CENTER)
+    );
+    console.log("Filtered Data:", filtered); // Periksa output dari filter
+
+    // Jika tidak ada data yang sesuai, tampilkan pesan "Data must preventive tidak ada"
+    if (filtered.length === 0) {
+      return `<h2 style="color:#dc3545;text-align:left;margin-bottom:10px;">${category} - Must Preventive</h2>
+            <div style="text-align:left;padding:10px 0 30px 0;">Data must preventive tidak ada</div>`;
+    }
+
+    let html = `
+    <h2 style="color:#dc3545;text-align:left;margin-bottom:10px;">${category} - Must Preventive</h2>
+    <input type="text" class="search-input"
+      placeholder="Search Tool Name..."
+      onkeyup="onSearchInput(this, '${category.replace(/\s/g, "")}')"
+      style="margin-bottom:10px;width:250px;padding:5px;border-radius:4px;border:1px solid #444;color:#fff;background:#222;">
+    <table class="container-table ${category.replace(
+      /\s/g,
+      ""
+    )}-table" style="width:100%;color:white;margin-bottom:30px;">
+      <thead>
+        <tr>
+          <th>NO</th>
+          <th>TOOL CODE</th>
+          <th>TOOL NAME</th>
+          <th>MODEL</th>
+          <th>LINE</th>
+          <th>STD STROKE</th>
+          <th>ACTUAL STROKE</th>
+          <th>PERCENTAGE</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+    // Loop untuk menampilkan data
+    filtered.forEach((item, idx) => {
+      const percent =
+        item.INT_STD_STROKE && item.INT_ACTUAL_STROKE
+          ? ((item.INT_ACTUAL_STROKE / item.INT_STD_STROKE) * 100).toFixed(2) +
+            "%"
+          : "-";
+      html += `<tr>
+      <td>${idx + 1}</td>
+      <td>${item.CHR_TOOL_CODE || "-"}</td>
+      <td>${item.CHR_TOOL_NAME || "-"}</td>
+      <td>${item.CHR_MODEL || "-"}</td>
+      <td>${item.CHR_WORK_CENTER || "-"}</td>
+      <td>${item.INT_STD_STROKE ? formatNumber(item.INT_STD_STROKE) : "-"}</td>
+      <td>${
+        item.INT_ACTUAL_STROKE ? formatNumber(item.INT_ACTUAL_STROKE) : "-"
+      }</td>
+      <td>${percent}</td>
+    </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    return html;
+  }
+
+  // Fungsi yang diperbarui untuk menangani input pencarian
+  function onSearchInput(input, categoryClass) {
+    // Bersihkan timeout sebelumnya jika pengguna masih mengetik
+    if (typingTimeout) {
+      clearTimeout(typingTimeout);
+    }
+
+    // Setel timeout baru untuk memicu penyaringan tabel setelah 500ms
+    typingTimeout = setTimeout(() => {
+      filterTableByToolName(input, categoryClass);
+    }, 1000); // Penundaan 500ms setelah pengguna berhenti mengetik
+  }
+
+  // Fungsi untuk menyaring baris tabel berdasarkan Tool Name
+  function filterTableByToolName(input, categoryClass) {
+    const filter = input.value.toUpperCase();
+    const table = document.querySelector(`.${categoryClass}-table`);
+    const trs = table.querySelectorAll("tbody tr");
+
+    trs.forEach((tr) => {
+      const td = tr.children[2]; // TOOL NAME ada di kolom ke-3 (index 2)
+      if (td && td.textContent.toUpperCase().indexOf(filter) > -1) {
+        tr.style.display = "";
+      } else {
+        tr.style.display = "none";
+      }
+    });
   }
 
   var socket = io.connect();
-
   var owl = $(".owl-carousel");
   owl.owlCarousel({
-    items: 1,
-    loop: true,
-    dots: false,
-    margin: 12,
-    autoplay: true,
-    autoplayTimeout: 8000,
-    autoplayHoverPause: false,
+    items: 1, // Menampilkan satu item per slide
+    loop: true, // Loop carousel (akan berulang terus)
+    margin: 12, // Jarak antar slide
+    autoplay: true, // Mengaktifkan autoplay
+    autoplayTimeout: 30000, // Waktu jeda 30 detik
+    autoplayHoverPause: true, // Menjeda saat mouse hover
   });
+
+  // Dummy data for Clutch Cover (CC)
+  const dummyClutchCover = [
+    {
+      CHR_TOOL_CODE: "CC-001",
+      CHR_TOOL_NAME: "Cover Assembly Jig 1",
+      CHR_MODEL: "MODEL-A",
+      CHR_WORK_CENTER: "ASCC01",
+      INT_STD_STROKE: 50000,
+      INT_ACTUAL_STROKE: 52000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-002",
+      CHR_TOOL_NAME: "Cover Press Jig 2",
+      CHR_MODEL: "MODEL-B",
+      CHR_WORK_CENTER: "ASCC02",
+      INT_STD_STROKE: 45000,
+      INT_ACTUAL_STROKE: 47000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-003",
+      CHR_TOOL_NAME: "Cover Welding Jig 3",
+      CHR_MODEL: "MODEL-C",
+      CHR_WORK_CENTER: "ASCC03",
+      INT_STD_STROKE: 60000,
+      INT_ACTUAL_STROKE: 63000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-004",
+      CHR_TOOL_NAME: "Cover Inspection Jig 4",
+      CHR_MODEL: "MODEL-D",
+      CHR_WORK_CENTER: "MADS01",
+      INT_STD_STROKE: 55000,
+      INT_ACTUAL_STROKE: 58000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-005",
+      CHR_TOOL_NAME: "Cover Assembly Jig 5",
+      CHR_MODEL: "MODEL-E",
+      CHR_WORK_CENTER: "MADS02",
+      INT_STD_STROKE: 48000,
+      INT_ACTUAL_STROKE: 50000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-006",
+      CHR_TOOL_NAME: "Cover Test Jig 6",
+      CHR_MODEL: "MODEL-F",
+      CHR_WORK_CENTER: "MADS03",
+      INT_STD_STROKE: 52000,
+      INT_ACTUAL_STROKE: 54000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-007",
+      CHR_TOOL_NAME: "Cover Final Jig 7",
+      CHR_MODEL: "MODEL-G",
+      CHR_WORK_CENTER: "MADS04",
+      INT_STD_STROKE: 47000,
+      INT_ACTUAL_STROKE: 49000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-008",
+      CHR_TOOL_NAME: "Cover Alignment Jig 8",
+      CHR_MODEL: "MODEL-H",
+      CHR_WORK_CENTER: "ASCC04",
+      INT_STD_STROKE: 53000,
+      INT_ACTUAL_STROKE: 55000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-009",
+      CHR_TOOL_NAME: "Cover Assembly Jig 9",
+      CHR_MODEL: "MODEL-I",
+      CHR_WORK_CENTER: "ASCC05",
+      INT_STD_STROKE: 49000,
+      INT_ACTUAL_STROKE: 51000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CC-010",
+      CHR_TOOL_NAME: "Cover Test Jig 10000000",
+      CHR_MODEL: "MODEL-J",
+      CHR_WORK_CENTER: "MADS01,MADS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+  ];
+
+  // Dummy data for Clutch Disc (CD)
+  const dummyClutchDisc = [
+    {
+      CHR_TOOL_CODE: "CD-001",
+      CHR_TOOL_NAME: "Disc Assembly Jig 1",
+      CHR_MODEL: "MODEL-K",
+      CHR_WORK_CENTER: "ASCD01",
+      INT_STD_STROKE: 50000,
+      INT_ACTUAL_STROKE: 52000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-002",
+      CHR_TOOL_NAME: "Disc Press Jig 2",
+      CHR_MODEL: "MODEL-L",
+      CHR_WORK_CENTER: "ASCD02",
+      INT_STD_STROKE: 45000,
+      INT_ACTUAL_STROKE: 47000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-003",
+      CHR_TOOL_NAME: "Disc Welding Jig 3",
+      CHR_MODEL: "MODEL-M",
+      CHR_WORK_CENTER: "ASCD03",
+      INT_STD_STROKE: 60000,
+      INT_ACTUAL_STROKE: 63000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-004",
+      CHR_TOOL_NAME: "Disc Inspection Jig 4",
+      CHR_MODEL: "MODEL-N",
+      CHR_WORK_CENTER: "HTDS01",
+      INT_STD_STROKE: 55000,
+      INT_ACTUAL_STROKE: 58000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-005",
+      CHR_TOOL_NAME: "Disc Assembly Jig 5",
+      CHR_MODEL: "MODEL-O",
+      CHR_WORK_CENTER: "HTDS02",
+      INT_STD_STROKE: 48000,
+      INT_ACTUAL_STROKE: 50000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-006",
+      CHR_TOOL_NAME: "Disc Test Jig 6",
+      CHR_MODEL: "MODEL-P",
+      CHR_WORK_CENTER: "HTDS03",
+      INT_STD_STROKE: 52000,
+      INT_ACTUAL_STROKE: 54000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-007",
+      CHR_TOOL_NAME: "Disc Final Jig 7",
+      CHR_MODEL: "MODEL-Q",
+      CHR_WORK_CENTER: "HTDS04",
+      INT_STD_STROKE: 47000,
+      INT_ACTUAL_STROKE: 49000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-008",
+      CHR_TOOL_NAME: "Disc Alignment Jig 8",
+      CHR_MODEL: "MODEL-R",
+      CHR_WORK_CENTER: "ASCD04",
+      INT_STD_STROKE: 53000,
+      INT_ACTUAL_STROKE: 55000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-009",
+      CHR_TOOL_NAME: "Disc Assembly Jig 9",
+      CHR_MODEL: "MODEL-S",
+      CHR_WORK_CENTER: "ASCD05",
+      INT_STD_STROKE: 49000,
+      INT_ACTUAL_STROKE: 51000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-010",
+      CHR_TOOL_NAME: "Disc Test Jig 10",
+      CHR_MODEL: "MODEL-T",
+      CHR_WORK_CENTER: "HTDS01,HTDS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-010",
+      CHR_TOOL_NAME: "Disc Test Jig 10",
+      CHR_MODEL: "MODEL-T",
+      CHR_WORK_CENTER: "HTDS01,HTDS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-010",
+      CHR_TOOL_NAME: "Disc Test Jig 10",
+      CHR_MODEL: "MODEL-T",
+      CHR_WORK_CENTER: "HTDS01,HTDS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-010",
+      CHR_TOOL_NAME: "Disc Test Jig 10",
+      CHR_MODEL: "MODEL-T",
+      CHR_WORK_CENTER: "HTDS01,HTDS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+    {
+      CHR_TOOL_CODE: "CD-010",
+      CHR_TOOL_NAME: "Disc Test Jig 10",
+      CHR_MODEL: "MODEL-T",
+      CHR_WORK_CENTER: "HTDS01,HTDS02",
+      INT_STD_STROKE: 51000,
+      INT_ACTUAL_STROKE: 53000,
+      STD_VS_ACT: 1,
+      CHR_STATUS_PREVENTIVE: "Must Preventive",
+    },
+  ];
 
   var data_before = 0;
   socket.on("data_preventive_jig", function (data) {
+    data = data.concat(dummyClutchCover, dummyClutchDisc);
+    // Setelah semua update chart dan DOM, tambahkan:
+    const ccCenters = [
+      "ASCC01",
+      "ASCC02",
+      "ASCC03",
+      "ASCC04",
+      "ASCC05",
+      "MADS01,MADS02",
+      "MADS02",
+      "MADS03",
+      "MADS04",
+    ];
+    const cdCenters = [
+      "ASCD01",
+      "ASCD02",
+      "ASCD03",
+      "ASCD04",
+      "ASCD05",
+      "HTDS01",
+      "HTDS02",
+      "HTDS03",
+      "HTDS04",
+    ];
+    const hybridCenters = ["ASHV01"];
+    const intakeCenters = ["ASIM01", "ASIM02", "ASIM03", "ASIM04", "ASIM05"];
+
+    const tablesHtml = [
+      generateMustPreventiveTable(data, "Clutch Cover", ccCenters),
+      generateMustPreventiveTable(data, "Clutch Disc", cdCenters),
+      generateMustPreventiveTable(data, "Hybrid Part", hybridCenters),
+      generateMustPreventiveTable(data, "Intake Manifold", intakeCenters),
+    ].join("");
+
+    if (!isTyping) {
+      document.getElementById("mustPreventiveTables").innerHTML = tablesHtml;
+    }
+
+    originalData = data; // Simpan data global
+    console.log("Data diterima:", data); // Cek di browser console
+    setupStatusClickEvents(); // Setup event listeners
+
+    // Hitung total data dari semua kategori
+    const countNeedPreventivee = data.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length;
+    const countPreventiveSoonn = data.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length;
+    const countOnMonitorr = data.filter((item) => item.STD_VS_ACT === 3).length;
+    const countDoneWaitApprovall = data.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length;
+    const countAbnormall = data.filter((item) => item.STD_VS_ACT === 5).length;
+
+    const totalJig =
+      countNeedPreventivee +
+      countPreventiveSoonn +
+      countOnMonitorr +
+      countDoneWaitApprovall +
+      countAbnormall;
+
+    document.getElementById(
+      "totalJigDisplay"
+    ).innerText = `TOTAL JIG: ${totalJig}`;
+
+    // Filter data untuk CHR_WORK_CENTER ASCC01 hingga ASCC05
+    const asccData = data.filter((element) =>
+      [
+        "ASCC01",
+        "ASCC02",
+        "ASCC03",
+        "ASCC04",
+        "ASCC05",
+        "MADS01",
+        "MADS01,MADS02",
+        "MADS02",
+        "MADS03",
+        "MADS04",
+      ].includes(element.CHR_WORK_CENTER)
+    );
+    const ascdData = data.filter((element) =>
+      [
+        "ASCD01",
+        "ASCD02",
+        "ASCD03",
+        "ASCD04",
+        "ASCD05",
+        "HTDS01",
+        "HTDS01,HTDS02",
+        "HTDS02",
+        "HTDS03",
+        "HTDS04",
+      ].includes(element.CHR_WORK_CENTER)
+    );
+    const hybridData = data.filter((element) =>
+      ["ASHV01"].includes(element.CHR_WORK_CENTER)
+    );
+    const intakeData = data.filter((element) =>
+      [
+        "ASIM01",
+        "ASIM02,WEDF01",
+        "ASIM02",
+        "ASIM03",
+        "ASIM04",
+        "ASIM05",
+      ].includes(element.CHR_WORK_CENTER)
+    );
+    const stampingData = data.filter((element) =>
+      ["ASST01", "ASST02", "ASST03", "ASST04", "ASST05"].includes(
+        element.CHR_WORK_CENTER
+      )
+    );
+
+    const countStdVsAct1 = asccData.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length; // Must Preventive
+    const countStdVsAct2 = asccData.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length; // Preventive Soon
+    const countStdVsAct3 = asccData.filter(
+      (item) => item.STD_VS_ACT === 3
+    ).length; // On Monitoring
+    const countStdVsAct4 = asccData.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length; // Done Wait Preventive
+    const countStdVsAct5 = asccData.filter(
+      (item) => item.STD_VS_ACT === 5
+    ).length; // Abnormal
+
+    const countStdVsAct1disc = ascdData.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length;
+    const countStdVsAct2disc = ascdData.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length;
+    const countStdVsAct3disc = ascdData.filter(
+      (item) => item.STD_VS_ACT === 3
+    ).length;
+    const countStdVsAct4disc = ascdData.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length;
+    const countStdVsAct5disc = ascdData.filter(
+      (item) => item.STD_VS_ACT === 5
+    ).length;
+
+    const countStdVsAct1hybrid = hybridData.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length;
+    const countStdVsAct2hybrid = hybridData.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length;
+    const countStdVsAct3hybrid = hybridData.filter(
+      (item) => item.STD_VS_ACT === 3
+    ).length;
+    const countStdVsAct4hybrid = hybridData.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length;
+    const countStdVsAct5hybrid = hybridData.filter(
+      (item) => item.STD_VS_ACT === 5
+    ).length;
+
+    const countStdVsAct1intake = intakeData.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length;
+    const countStdVsAct2intake = intakeData.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length;
+    const countStdVsAct3intake = intakeData.filter(
+      (item) => item.STD_VS_ACT === 3
+    ).length;
+    const countStdVsAct4intake = intakeData.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length;
+    const countStdVsAct5intake = intakeData.filter(
+      (item) => item.STD_VS_ACT === 5
+    ).length;
+
+    const countStdVsAct1stamping = stampingData.filter(
+      (item) => item.STD_VS_ACT === 1
+    ).length;
+    const countStdVsAct2stamping = stampingData.filter(
+      (item) => item.STD_VS_ACT === 2
+    ).length;
+    const countStdVsAct3stamping = stampingData.filter(
+      (item) => item.STD_VS_ACT === 3
+    ).length;
+    const countStdVsAct4stamping = stampingData.filter(
+      (item) => item.STD_VS_ACT === 0
+    ).length;
+    const countStdVsAct5stamping = stampingData.filter(
+      (item) => item.STD_VS_ACT === 5
+    ).length;
+
+    // Hitung total JIG
+    const totalClutchCover =
+      countStdVsAct1 +
+      countStdVsAct2 +
+      countStdVsAct3 +
+      countStdVsAct4 +
+      countStdVsAct5; // CLUTCH COVER
+    const totalClutchDisc =
+      countStdVsAct1disc +
+      countStdVsAct2disc +
+      countStdVsAct3disc +
+      countStdVsAct4disc +
+      countStdVsAct5disc; // CLUTCH DISC
+    const totalHybridPart =
+      countStdVsAct1hybrid +
+      countStdVsAct2hybrid +
+      countStdVsAct3hybrid +
+      countStdVsAct4hybrid +
+      countStdVsAct5hybrid; // HYBRID PART
+    const totalIntakeManifold =
+      countStdVsAct1intake +
+      countStdVsAct2intake +
+      countStdVsAct3intake +
+      countStdVsAct4intake +
+      countStdVsAct5intake; // INTAKE MANIFOLD
+    const totalStamping =
+      countStdVsAct1stamping + countStdVsAct2stamping + countStdVsAct3stamping; // STAMPING
+
+    // Update total JIG CLUTCH COVER
+    const clutchCoverTotalElement = document.getElementById("clutchCoverTotal");
+    if (clutchCoverTotalElement) {
+      clutchCoverTotalElement.innerText = `${totalClutchCover} JIG`;
+    }
+    // Update descriptions for Clutch Cover
+    document.getElementById("clutchCoverOnMonitor").innerText = countStdVsAct3;
+    document.getElementById("clutchCoverPreventiveSoon").innerText =
+      countStdVsAct2;
+    document.getElementById("clutchCoverMustPreventive").innerText =
+      countStdVsAct1;
+    document.getElementById("clutchCoverDoneWaitApproval").innerText =
+      countStdVsAct4;
+    document.getElementById("clutchCoverAbnormal").innerText = countStdVsAct5;
+    // Update total JIG CLUTCH DISC
+    const clutchDiscTotalElement = document.getElementById("clutchDiscTotal");
+    if (clutchDiscTotalElement) {
+      clutchDiscTotalElement.innerText = `${totalClutchDisc} JIG`;
+    }
+    document.getElementById("clutchDiscOnMonitor").innerText =
+      countStdVsAct3disc;
+    document.getElementById("clutchDiscPreventiveSoon").innerText =
+      countStdVsAct2disc;
+    document.getElementById("clutchDiscMustPreventive").innerText =
+      countStdVsAct1disc;
+    document.getElementById("clutchDiscDoneWaitApproval").innerText =
+      countStdVsAct4disc;
+    document.getElementById("clutchDiscAbnormal").innerText =
+      countStdVsAct5disc;
+    // Update total JIG HYBRID PART
+    const hybridPartTotalElement = document.getElementById("hybridPartTotal");
+    if (hybridPartTotalElement) {
+      hybridPartTotalElement.innerText = `${totalHybridPart} JIG`;
+    }
+    document.getElementById("hybridPartOnMonitor").innerText =
+      countStdVsAct3hybrid;
+    document.getElementById("hybridPartPreventiveSoon").innerText =
+      countStdVsAct2hybrid;
+    document.getElementById("hybridPartMustPreventive").innerText =
+      countStdVsAct1hybrid;
+    document.getElementById("hybridPartDoneWaitApproval").innerText =
+      countStdVsAct4hybrid;
+    document.getElementById("hybridPartAbnormal").innerText =
+      countStdVsAct5hybrid;
+    // Update total JIG INTAKE MANIFOLD
+    const intakeManifoldTotalElement = document.getElementById(
+      "intakeManifoldTotal"
+    );
+    if (intakeManifoldTotalElement) {
+      intakeManifoldTotalElement.innerText = `${totalIntakeManifold} JIG`;
+    }
+    // Update descriptions for Intake Manifold
+    document.getElementById("intakeManifoldOnMonitor").innerText =
+      countStdVsAct3intake;
+    document.getElementById("intakeManifoldPreventiveSoon").innerText =
+      countStdVsAct2intake;
+    document.getElementById("intakeManifoldMustPreventive").innerText =
+      countStdVsAct1intake;
+    document.getElementById("intakeManifoldDoneWaitApproval").innerText =
+      countStdVsAct4intake;
+    document.getElementById("intakeManifoldAbnormal").innerText =
+      countStdVsAct5intake;
+
+    // CLUTCH COVER
+    const zchartData = [
+      countStdVsAct5,
+      countStdVsAct4,
+      countStdVsAct3,
+      countStdVsAct2,
+      countStdVsAct1,
+    ];
+    const chartColors = ["#000000", "#28a745", "#007bff", "#ffa500", "#dc3545"]; // Hitam, Hijau, Biru, Orange, Merah
+    //CLUTCH DISC
+    const zchartDatadisc = [
+      countStdVsAct5disc,
+      countStdVsAct4disc,
+      countStdVsAct3disc,
+      countStdVsAct2disc,
+      countStdVsAct1disc,
+    ];
+    const chartColorsDisc = [
+      "#000000",
+      "#28a745",
+      "#007bff",
+      "#ffa500",
+      "#dc3545",
+    ]; // Hitam, Hijau, Biru, Orange, Merah
+    // HYBRID PART
+    const zchartDatahybrid = [
+      countStdVsAct5hybrid,
+      countStdVsAct4hybrid,
+      countStdVsAct3hybrid,
+      countStdVsAct2hybrid,
+      countStdVsAct1hybrid,
+    ];
+    const chartColorsHybrid = [
+      "#000000",
+      "#28a745",
+      "#007bff",
+      "#ffa500",
+      "#dc3545",
+    ]; // Hitam, Hijau, Biru, Orange, Merah
+    // INTAKE MANIFOLD
+    const zchartDataintake = [
+      countStdVsAct5intake,
+      countStdVsAct4intake,
+      countStdVsAct3intake,
+      countStdVsAct2intake,
+      countStdVsAct1intake,
+    ];
+    const chartColorsIntake = [
+      "#000000",
+      "#28a745",
+      "#007bff",
+      "#ffa500",
+      "#dc3545",
+    ]; // Hitam, Hijau, Biru, Orange, Merah
+
+    // CLUTCH COVER
+    function refreshClutchCover() {
+      const zctx = document.getElementById("clutchCoverChart").getContext("2d");
+      if (
+        window.clutchCoverChart &&
+        typeof window.clutchCoverChart.destroy === "function"
+      ) {
+        window.clutchCoverChart.destroy();
+      }
+      window.clutchCoverChart = new Chart(zctx, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Abnormal",
+            "Done Wait Preventive",
+            "On Monitoring",
+            "Preventive Soon",
+            "Must Preventive",
+          ],
+          datasets: [
+            {
+              data: zchartData, // Data untuk setiap kategori
+              backgroundColor: [
+                "#000000",
+                "#28a745",
+                "#007bff",
+                "#ffa500",
+                "#dc3545",
+              ], // Warna sesuai kategori
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          cutout: "70%", // Membuat semi-donut
+          rotation: -90, // Memulai dari atas
+          circumference: 180, // Membuat setengah lingkaran
+          animation: {
+            duration: 800, // Durasi animasi 1.5 detik
+            easing: "easeOutBounce", // Jenis animasi untuk transisi yang halus
+          },
+          plugins: {
+            legend: {
+              display: false, // Sembunyikan legenda
+            },
+            tooltip: {
+              callbacks: {
+                label: function (tooltipItem) {
+                  const value = tooltipItem.raw; // Nilai data
+                  const total = tooltipItem.dataset.data.reduce(
+                    (acc, val) => acc + val,
+                    0
+                  ); // Total semua data
+                  const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                  return `${tooltipItem.label}: ${value} (${percentage}%)`; // Tampilkan label, nilai, dan persentase
+                },
+              },
+            },
+            datalabels: {
+              display: function (context) {
+                return context.dataset.data[context.dataIndex] !== 0; // Hanya tampilkan jika jumlahnya bukan 0
+              },
+              color: "#fff", // Warna teks
+              font: {
+                size: 12, // Ukuran font
+                weight: "bold",
+              },
+              formatter: function (value, context) {
+                const total = context.dataset.data.reduce(
+                  (acc, val) => acc + val,
+                  0
+                ); // Hitung total semua data
+                const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                return `${percentage}%`; // Tampilkan persentase
+              },
+              anchor: "center", // Posisi teks di tengah
+              align: "center", // Penempatan teks di tengah
+              offset: 0, // Tidak ada jarak dari chart
+            },
+          },
+        },
+        plugins: [
+          ChartDataLabels, // Pastikan plugin diaktifkan
+          {
+            id: "customTextPlugin",
+            beforeDraw: function (chart) {
+              const ctx = chart.ctx;
+              const chartArea = chart.chartArea;
+              const totalJIG = zchartData.reduce((acc, val) => acc + val, 0); // Hitung total JIG
+
+              // Teks di atas doughnut
+              ctx.save();
+              ctx.font = "bold 16px Arial";
+              ctx.fillStyle = "#fff";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                "Clutch Cover",
+                (chartArea.left + chartArea.right) / 2,
+                chartArea.top + 20
+              );
+
+              // Teks di dalam doughnut (Total JIG)
+              ctx.font = "bold 20px Arial";
+              ctx.fillStyle = "#fff";
+              const centerX = (chartArea.left + chartArea.right) / 2;
+              const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+              // Tambahkan jarak vertikal untuk teks total
+              ctx.fillText(`${totalJIG} JIG`, centerX, centerY + 30); // Geser teks ke atas dengan -10
+              ctx.restore();
+            },
+          },
+        ],
+      });
+    }
+
+    //CLUTCH DISC
+    function refreshClutchDisc() {
+      const zctxdisc = document
+        .getElementById("clutchDiscChart")
+        .getContext("2d");
+      if (
+        window.clutchDiscChart &&
+        typeof window.clutchDiscChart.destroy === "function"
+      ) {
+        window.clutchDiscChart.destroy();
+      }
+      window.clutchDiscChart = new Chart(zctxdisc, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Abnormal",
+            "Done Wait Preventive",
+            "On Monitoring",
+            "Preventive Soon",
+            "Must Preventive",
+          ],
+          datasets: [
+            {
+              data: zchartDatadisc, // Data untuk Clutch Disc
+              backgroundColor: chartColorsDisc, // Warna sesuai kategori
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          cutout: "70%", // Membuat semi-donut
+          rotation: -90, // Memulai dari atas
+          circumference: 180, // Membuat setengah lingkaran
+          animation: {
+            duration: 800, // Durasi animasi 1.5 detik
+            easing: "easeOutBounce", // Jenis animasi untuk transisi yang halus
+          },
+          plugins: {
+            legend: {
+              display: false, // Sembunyikan legenda
+            },
+            tooltip: {
+              callbacks: {
+                label: function (tooltipItem) {
+                  const value = tooltipItem.raw; // Nilai data
+                  const total = tooltipItem.dataset.data.reduce(
+                    (acc, val) => acc + val,
+                    0
+                  ); // Total semua data
+                  const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                  return `${tooltipItem.label}: ${value} (${percentage}%)`; // Tampilkan label, nilai, dan persentase
+                },
+              },
+            },
+            datalabels: {
+              display: function (context) {
+                return context.dataset.data[context.dataIndex] !== 0; // Hanya tampilkan jika jumlahnya bukan 0
+              },
+              color: "#fff", // Warna teks
+              font: {
+                size: 12, // Ukuran font
+                weight: "bold",
+              },
+              formatter: function (value, context) {
+                const total = context.dataset.data.reduce(
+                  (acc, val) => acc + val,
+                  0
+                ); // Hitung total semua data
+                const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                return `${percentage}%`; // Tampilkan persentase
+              },
+              anchor: "center", // Posisi teks di tengah
+              align: "center", // Penempatan teks di tengah
+              offset: 0, // Tidak ada jarak dari chart
+            },
+          },
+        },
+        plugins: [
+          ChartDataLabels, // Pastikan plugin diaktifkan
+          {
+            id: "customTextPlugin",
+            beforeDraw: function (chart) {
+              const ctx = chart.ctx;
+              const chartArea = chart.chartArea;
+              const totalJIG = zchartDatadisc.reduce(
+                (acc, val) => acc + val,
+                0
+              ); // Hitung total JIG
+
+              // Teks di atas doughnut
+              ctx.save();
+              ctx.font = "bold 16px Arial";
+              ctx.fillStyle = "#fff";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                "Clutch Disc",
+                (chartArea.left + chartArea.right) / 2,
+                chartArea.top + 20
+              );
+
+              // Teks di dalam doughnut (Total JIG)
+              ctx.font = "bold 20px Arial";
+              ctx.fillStyle = "#fff";
+              const centerX = (chartArea.left + chartArea.right) / 2;
+              const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+              // Tambahkan jarak vertikal untuk teks total
+              ctx.fillText(`${totalJIG} JIG`, centerX, centerY + 30); // Geser teks ke atas dengan -10
+              ctx.restore();
+            },
+          },
+        ],
+      });
+    }
+    // HYBRID PART
+    function refreshHybridPart() {
+      const zctxhybrid = document
+        .getElementById("hybridPartChart")
+        .getContext("2d");
+      if (
+        window.hybridPartChart &&
+        typeof window.hybridPartChart.destroy === "function"
+      ) {
+        window.hybridPartChart.destroy();
+      }
+      window.hybridPartChart = new Chart(zctxhybrid, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Abnormal",
+            "Done Wait Preventive",
+            "On Monitoring",
+            "Preventive Soon",
+            "Must Preventive",
+          ],
+          datasets: [
+            {
+              data: zchartDatahybrid, // Data untuk Hybrid Part
+              backgroundColor: chartColorsHybrid, // Warna sesuai kategori
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          cutout: "70%", // Membuat semi-donut
+          rotation: -90, // Memulai dari atas
+          circumference: 180, // Membuat setengah lingkaran
+          animation: {
+            duration: 800, // Durasi animasi 1.5 detik
+            easing: "easeOutBounce", // Jenis animasi untuk transisi yang halus
+          },
+          plugins: {
+            legend: {
+              display: false, // Sembunyikan legenda
+            },
+            tooltip: {
+              callbacks: {
+                label: function (tooltipItem) {
+                  const value = tooltipItem.raw; // Nilai data
+                  const total = tooltipItem.dataset.data.reduce(
+                    (acc, val) => acc + val,
+                    0
+                  ); // Total semua data
+                  const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                  return `${tooltipItem.label}: ${value} (${percentage}%)`; // Tampilkan label, nilai, dan persentase
+                },
+              },
+            },
+            datalabels: {
+              display: function (context) {
+                return context.dataset.data[context.dataIndex] !== 0; // Hanya tampilkan jika jumlahnya bukan 0
+              },
+              color: "#fff", // Warna teks
+              font: {
+                size: 12, // Ukuran font
+                weight: "bold",
+              },
+              formatter: function (value, context) {
+                const total = context.dataset.data.reduce(
+                  (acc, val) => acc + val,
+                  0
+                ); // Hitung total semua data
+                const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                return `${percentage}%`; // Tampilkan persentase
+              },
+              anchor: "center", // Posisi teks di tengah
+              align: "center", // Penempatan teks di tengah
+              offset: 0, // Tidak ada jarak dari chart
+            },
+          },
+        },
+        plugins: [
+          ChartDataLabels, // Pastikan plugin diaktifkan
+          {
+            id: "customTextPlugin",
+            beforeDraw: function (chart) {
+              const ctx = chart.ctx;
+              const chartArea = chart.chartArea;
+              const totalJIG = zchartDatahybrid.reduce(
+                (acc, val) => acc + val,
+                0
+              ); // Hitung total JIG
+
+              // Teks di atas doughnut
+              ctx.save();
+              ctx.font = "bold 16px Arial";
+              ctx.fillStyle = "#fff";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                "Hybrid Part",
+                (chartArea.left + chartArea.right) / 2,
+                chartArea.top + 20
+              );
+
+              // Teks di dalam doughnut (Total JIG)
+              ctx.font = "bold 20px Arial";
+              ctx.fillStyle = "#fff";
+              const centerX = (chartArea.left + chartArea.right) / 2;
+              const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+              // Tambahkan jarak vertikal untuk teks total
+              ctx.fillText(`${totalJIG} JIG`, centerX, centerY + 30); // Geser teks ke atas dengan -10
+              ctx.restore();
+            },
+          },
+        ],
+      });
+    }
+    // INTAKE MANIFOLD
+    function refreshIntakeManifold() {
+      const zctxintake = document
+        .getElementById("intakeManifoldChart")
+        .getContext("2d");
+      if (
+        window.intakeManifoldChart &&
+        typeof window.intakeManifoldChart.destroy === "function"
+      ) {
+        window.intakeManifoldChart.destroy();
+      }
+      window.intakeManifoldChart = new Chart(zctxintake, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Abnormal",
+            "Done Wait Preventive",
+            "On Monitoring",
+            "Preventive Soon",
+            "Must Preventive",
+          ],
+          datasets: [
+            {
+              data: zchartDataintake, // Data untuk Intake Manifold
+              backgroundColor: chartColorsIntake, // Warna sesuai kategori
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          cutout: "70%", // Membuat semi-donut
+          rotation: -90, // Memulai dari atas
+          circumference: 180, // Membuat setengah lingkaran
+          animation: {
+            duration: 800, // Durasi animasi 1.5 detik
+            easing: "easeOutBounce", // Jenis animasi untuk transisi yang halus
+          },
+          plugins: {
+            legend: {
+              display: false, // Sembunyikan legenda
+            },
+            tooltip: {
+              callbacks: {
+                label: function (tooltipItem) {
+                  const value = tooltipItem.raw; // Nilai data
+                  const total = tooltipItem.dataset.data.reduce(
+                    (acc, val) => acc + val,
+                    0
+                  ); // Total semua data
+                  const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                  return `${tooltipItem.label}: ${value} (${percentage}%)`; // Tampilkan label, nilai, dan persentase
+                },
+              },
+            },
+            datalabels: {
+              display: function (context) {
+                return context.dataset.data[context.dataIndex] !== 0; // Hanya tampilkan jika jumlahnya bukan 0
+              },
+              color: "#fff", // Warna teks
+              font: {
+                size: 12, // Ukuran font
+                weight: "bold",
+              },
+              formatter: function (value, context) {
+                const total = context.dataset.data.reduce(
+                  (acc, val) => acc + val,
+                  0
+                ); // Hitung total semua data
+                const percentage = ((value / total) * 100).toFixed(1); // Hitung persentase
+                return `${percentage}%`; // Tampilkan persentase
+              },
+              anchor: "center", // Posisi teks di tengah
+              align: "center", // Penempatan teks di tengah
+              offset: 0, // Tidak ada jarak dari chart
+            },
+          },
+        },
+        plugins: [
+          ChartDataLabels, // Pastikan plugin diaktifkan
+          {
+            id: "customTextPlugin",
+            beforeDraw: function (chart) {
+              const ctx = chart.ctx;
+              const chartArea = chart.chartArea;
+              const totalJIG = zchartDataintake.reduce(
+                (acc, val) => acc + val,
+                0
+              ); // Hitung total JIG
+
+              // Teks di atas doughnut
+              ctx.save();
+              ctx.font = "bold 16px Arial";
+              ctx.fillStyle = "#fff";
+              ctx.textAlign = "center";
+              ctx.fillText(
+                "Intake Manifold",
+                (chartArea.left + chartArea.right) / 2,
+                chartArea.top + 20
+              );
+
+              // Teks di dalam doughnut (Total JIG)
+              ctx.font = "bold 20px Arial";
+              ctx.fillStyle = "#fff";
+              const centerX = (chartArea.left + chartArea.right) / 2;
+              const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+              // Tambahkan jarak vertikal untuk teks total
+              ctx.fillText(`${totalJIG} JIG`, centerX, centerY + 30); // Geser teks ke atas dengan -10
+              ctx.restore();
+            },
+          },
+        ],
+      });
+    }
+
+    // Fungsi untuk mereset atau memperbarui chart satu per satu dengan jeda
+    function refreshChartsSequentially() {
+      refreshClutchCover();
+      setTimeout(() => {
+        refreshClutchDisc(); // Refresh Clutch Disc setelah 2 detik
+        setTimeout(() => {
+          refreshHybridPart(); // Refresh Hybrid Part setelah 2 detik
+          setTimeout(() => {
+            refreshIntakeManifold(); // Refresh Intake Manifold setelah 2 detik
+          }, 3000); // Jeda 2 detik untuk Intake Manifold
+        }, 2000); // Jeda 2 detik untuk Hybrid Part
+      }, 2000); // Jeda 2 detik untuk Clutch Disc
+    }
+
+    // Panggil fungsi untuk mulai mereset chart secara bergantian
+    refreshChartsSequentially();
+
+    // Untuk menjalankan ini secara periodik, misalnya setiap 10 detik
+    // setInterval(refreshChartsSequentially, 20000);  // Refresh seluruh chart setiap 10 detik
+
+    // Fungsi untuk memperbarui data chart Clutch Cover tanpa menghancurkannya
+    function updateClutchCoverChart(newData) {
+      window.clutchCoverChart.data.datasets[0].data = newData; // Perbarui data chart
+      window.clutchCoverChart.update(); // Update chart tanpa menghancurkan
+    }
+
+    // Fungsi untuk memperbarui data chart Clutch Disc tanpa menghancurkannya
+    function updateClutchDiscChart(newData) {
+      window.clutchDiscChart.data.datasets[0].data = newData; // Perbarui data chart
+      window.clutchDiscChart.update(); // Update chart tanpa menghancurkan
+    }
+
+    // Fungsi untuk memperbarui data chart Hybrid Part tanpa menghancurkannya
+    function updateHybridPartChart(newData) {
+      window.hybridPartChart.data.datasets[0].data = newData; // Perbarui data chart
+      window.hybridPartChart.update(); // Update chart tanpa menghancurkan
+    }
+
+    // Fungsi untuk memperbarui data chart Intake Manifold tanpa menghancurkannya
+    function updateIntakeManifoldChart(newData) {
+      window.intakeManifoldChart.data.datasets[0].data = newData; // Perbarui data chart
+      window.intakeManifoldChart.update(); // Update chart tanpa menghancurkan
+    }
+
+    // const mustPreventiveData = data.filter(
+    //   element => element.CHR_STATUS_PREVENTIVE === "Must Preventive"
+    // );
+
     let length = data.length;
     let table = "";
     let x = 1;
     let sequence = 1;
     let length_predict = 1;
     let slide_total = Math.ceil(length / 10);
+    let countNeedPreventive = 0;
+    let countPreventiveSoon = 0;
+    let countOnMonitor = 0;
+    let countDoneWaitPreventive = 0; // Tambahkan variabel untuk Done Wait Preventive
+    let countAbnormal = 0;
+    data.forEach((element) => {
+      if (element.STD_VS_ACT === 0) {
+        countDoneWaitPreventive++;
+      } else if (element.STD_VS_ACT === 5) {
+        countAbnormal++;
+      }
+    });
 
     if (slide_total != data_before && slide_total != 0) {
       let rem = $(".display-data");
@@ -141,37 +2035,65 @@
     }
 
     data.forEach((element) => {
-      if(element.CHR_TOOL_TYPE != type){
+      if (element.CHR_TOOL_TYPE != type) {
         return;
       }
       if (x == 1) {
-        table += "<table  cellspacing='0' cellpadding='0' class='container-table'>";
+        table +=
+          "<table  cellspacing='0' cellpadding='0' class='container-table'>";
         table += "<thead>";
-        table += "<th class='grey'>NO</th>";
-        table += "<th class='grey'>TOOL</th>";
-        table += "<th class='grey'>NAME</th>";
-        table += "<th class='grey'>MODEL</th>";
-        table += "<th class='grey'>LINE</th>";
-        table += "<th class='grey'>STD. STROKE</th>";
-        table += "<th class='grey'>RUN. STROKE</th>";
+        table += "<th class='red'>NO</th>";
+        table += "<th class='red'>TOOL</th>";
+        table += "<th class='red'>NAME</th>";
+        table += "<th class='red'>MODEL</th>";
+        table += "<th class='red'>LINE</th>";
+        table += "<th class='red'>STD. STROKE</th>";
+        table += "<th class='red'>RUN. STROKE</th>";
         table += "</thead>";
         table += "<tbody>";
       }
 
       table += "<tr style='font-weight:600;'>";
       table += "<td style='text-align: center;'>" + length_predict + "</td>";
-      table += "<td style='text-align: center;'>" + element.CHR_TOOL_CODE + "</td>";
-      table += "<td style='text-align: left;'>" + element.CHR_TOOL_NAME + "</td>";
+      table +=
+        "<td style='text-align: center;'>" + element.CHR_TOOL_CODE + "</td>";
+      table +=
+        "<td style='text-align: left;'>" + element.CHR_TOOL_NAME + "</td>";
       table += "<td style='text-align: center;'>" + element.CHR_MODEL + "</td>";
-      table += "<td style='text-align: center;'>" + element.CHR_WORK_CENTER + "</td>";
-      table += "<td style='text-align: center;'>" + formatNumber(element.INT_STD_STROKE) + "</td>";
+      table +=
+        "<td style='text-align: center;'>" + element.CHR_WORK_CENTER + "</td>";
+      table +=
+        "<td style='text-align: center;'>" +
+        formatNumber(element.INT_STD_STROKE) +
+        "</td>";
 
-      if (element.CHR_STATUS_PREVENTIVE == 'On Monitoring') {
-        table += "<td class='primary'>" + formatNumber(element.INT_ACTUAL_STROKE) + "</td>";
-      } else if (element.CHR_STATUS_PREVENTIVE == 'Preventive Soon') {
-        table += "<td class='warning'>" + formatNumber(element.INT_ACTUAL_STROKE) + "</td>";
-      } else if (element.CHR_STATUS_PREVENTIVE == 'Must Preventive') {
-        table += "<td class='danger'>" + formatNumber(element.INT_ACTUAL_STROKE) + "</td>";
+      if (element.CHR_STATUS_PREVENTIVE == "On Monitoring") {
+        table +=
+          "<td class='green'>" +
+          formatNumber(element.INT_ACTUAL_STROKE) +
+          "</td>";
+      } else if (element.CHR_STATUS_PREVENTIVE == "Preventive Soon") {
+        table +=
+          "<td class='purple'>" +
+          formatNumber(element.INT_ACTUAL_STROKE) +
+          "</td>";
+      } else if (element.CHR_STATUS_PREVENTIVE == "Must Preventive") {
+        table +=
+          "<td class='danger'>" +
+          formatNumber(element.INT_ACTUAL_STROKE) +
+          "</td>";
+      }
+
+      if (element.CHR_STATUS_PREVENTIVE === "Must Preventive") {
+        countNeedPreventive++;
+      } else if (element.CHR_STATUS_PREVENTIVE === "Preventive Soon") {
+        countPreventiveSoon++;
+      } else if (element.CHR_STATUS_PREVENTIVE === "On Monitoring") {
+        countOnMonitor++;
+      } else if (element.CHR_STATUS_PREVENTIVE === "Done Wait Preventive") {
+        countDoneWaitPreventive++; // Hitung Done Wait Preventive
+      } else if (element.CHR_STATUS_PREVENTIVE === "Abnormal") {
+        countAbnormal++; // Hitung Abnormal
       }
 
       table += "</tr>";
@@ -197,10 +2119,242 @@
 
       length_predict++;
     });
+
+    // Render Radar Chart
+    var ctx = document.getElementById("preventiveChart").getContext("2d");
+
+    // Data untuk radar chart
+    const chartData1 = {
+      labels: [
+        "Need Preventive",
+        "Preventive Soon",
+        "On Monitor",
+        "Done Wait Preventive",
+        "Abnormal",
+      ],
+      datasets: [
+        {
+          label: "Preventive Status",
+          data: [
+            countNeedPreventive,
+            countPreventiveSoon,
+            countOnMonitor,
+            countDoneWaitPreventive,
+            countAbnormal,
+          ],
+          backgroundColor: "rgba(0, 123, 255, 0.2)", // Warna latar belakang transparan
+          borderColor: "#FFFFFF", // Warna garis putih
+          borderWidth: 2, // Ketebalan garis
+          pointBackgroundColor: [
+            "#FF0000",
+            "#FFA500",
+            "#007bff",
+            "#28a745",
+            "#000000",
+          ], // Warna titik
+          pointBorderColor: "#fff",
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          // fill: true,
+          tension: 0.5, // Membuat garis lebih melengkung
+        },
+      ],
+    };
+    // Hitung total data
+    var totalData =
+      countNeedPreventive +
+      countPreventiveSoon +
+      countOnMonitor +
+      countDoneWaitPreventive +
+      countAbnormal;
+
+    if (window.myRadarChart) {
+      window.myRadarChart.destroy(); // Hapus chart sebelumnya sebelum menggambar ulang
+    }
+    window.myRadarChart = new Chart(ctx, {
+      type: "radar",
+      data: chartData1,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            callbacks: {
+              label: function (tooltipItem) {
+                return tooltipItem.label + ": " + tooltipItem.raw + " items";
+              },
+            },
+          },
+        },
+        scales: {
+          r: {
+            angleLines: {
+              display: true, // Menampilkan garis sudut
+              color: "#ccc", // Warna garis sudut
+            },
+            grid: {
+              display: false, // Menampilkan grid
+              // color: '#666' // Warna grid
+            },
+            ticks: {
+              display: false, // Menampilkan nilai pada sumbu
+            },
+            pointLabels: {
+              display: false, // Menampilkan label pada ujung sumbu
+            },
+            suggestedMin: 0, // Nilai minimum
+            suggestedMax:
+              Math.max(
+                countNeedPreventive,
+                countPreventiveSoon,
+                countOnMonitor,
+                countDoneWaitPreventive,
+                countAbnormal
+              ) + 10, // Nilai maksimum
+          },
+        },
+        animation: {
+          duration: 1000, // Durasi animasi
+          easing: "easeOutBounce", // Efek animasi
+        },
+      },
+      plugins: [
+        {
+          id: "customBorderColors",
+          beforeDraw: function (chart) {
+            const ctx = chart.ctx;
+            const meta = chart.getDatasetMeta(0);
+            const points = meta.data;
+            const labels = chart.data.labels;
+            const pointColors = [
+              "#FF0000",
+              "#FFA500",
+              "#007bff",
+              "#28a745",
+              "#FFFFFF",
+            ]; // Warna lingkaran sesuai kategori
+
+            // Data jumlah untuk setiap kategori
+            const dataCounts = chart.data.datasets[0].data;
+
+            // Warna untuk setiap kategori
+            const borderColors = [
+              "#FF0000",
+              "#FFA500",
+              "#007bff",
+              "#28a745",
+              "#000000",
+            ]; // Merah, Oranye, Biru, Hijau, Hitam
+
+            ctx.save();
+            meta.data.forEach((point, index) => {
+              const angle = Math.PI / 2 - (2 * Math.PI * index) / labels.length; // Hitung sudut untuk setiap label
+              const radius = chart.scales.r.drawingArea + 5; // Jarak lingkaran dari pusat (20px lebih besar dari chart)
+              const x = chart.scales.r.xCenter + radius * Math.cos(angle);
+              const y = chart.scales.r.yCenter - radius * Math.sin(angle);
+
+              // Gambar lingkaran besar di ujung sumbu
+              ctx.beginPath();
+              ctx.arc(x, y, 6, 0, 2 * Math.PI); // Ubah nilai radius (10) untuk memperbesar lingkaran
+              ctx.fillStyle = pointColors[index];
+              ctx.fill();
+              ctx.closePath();
+            });
+            ctx.restore();
+          },
+        },
+        {
+          id: "customLabels",
+          beforeDraw: function (chart) {
+            const ctx = chart.ctx;
+            const meta = chart.getDatasetMeta(0);
+            const points = meta.data;
+
+            ctx.save();
+            points.forEach((point, index) => {
+              const value = chart.data.datasets[0].data[index]; // Ambil nilai data
+              const angle =
+                Math.PI / 2 - (2 * Math.PI * index) / chart.data.labels.length; // Hitung sudut
+              const offsets = [20, 20, 30, 25, 25]; // Jarak khusus untuk setiap titik
+              const offset = offsets[index];
+              const x = point.x + offset * Math.cos(angle); // Geser posisi x berdasarkan sudut
+              const y = point.y - offset * Math.sin(angle); // Geser posisi y berdasarkan sudut
+
+              ctx.font = "bold 17px Arial";
+              ctx.fillStyle = "#fff"; // Warna teks
+              ctx.textAlign = "center";
+              ctx.fillText(value, x, y); // Tampilkan nilai di posisi yang disesuaikan
+            });
+            ctx.restore();
+          },
+        },
+      ],
+    });
+    // Tambahkan properti tension pada dataset
+    chartData1.datasets[0].tension = 0.9; // Nilai tension untuk membuat garis lebih halus
   });
 
-  startTime();
+  // Variabel untuk menyimpan data yang difilter di modal
+  let currentModalData = [];
 
+  // Fungsi untuk memfilter tabel di modal
+  function filterModalTable() {
+    const input = document.getElementById("modalSearchInput");
+    const filter = input.value.toUpperCase();
+    const table = document.getElementById("detailTable");
+    const trs = table.querySelectorAll("tbody tr");
+    const noDataMessage = document.getElementById("noDataMessage");
+
+    let visibleRowCount = 0;
+
+    trs.forEach((tr) => {
+      let shouldShow = false;
+      // Check all columns in the row
+      const cells = tr.querySelectorAll("td");
+
+      for (let i = 0; i < cells.length; i++) {
+        const cellText = cells[i].textContent.toUpperCase();
+        if (cellText.includes(filter)) {
+          shouldShow = true;
+          break;
+        }
+      }
+
+      if (shouldShow) {
+        tr.style.display = "";
+        visibleRowCount++;
+      } else {
+        tr.style.display = "none";
+      }
+    });
+
+    // Tampilkan pesan jika tidak ada data yang sesuai
+    if (visibleRowCount === 0) {
+      noDataMessage.style.display = "block";
+      table.style.display = "none";
+    } else {
+      noDataMessage.style.display = "none";
+      table.style.display = "table";
+    }
+  }
+
+  // Event listener untuk input search dan dropdown filter
+  document
+    .getElementById("modalSearchInput")
+    .addEventListener("keyup", function () {
+      if (typingTimeout) {
+        clearTimeout(typingTimeout);
+      }
+
+      typingTimeout = setTimeout(() => {
+        filterModalTable();
+      }, 300);
+    });
+
+  startTime();
   function startTime() {
     var today = new Date();
     var year = today.getFullYear();
@@ -231,4 +2385,34 @@
     $("#date").html(h + ":" + m + ":" + s);
     var t = setTimeout(startTime, 500);
   }
+
+  function applyFilter() {
+    // Ambil nilai input dari field pencarian
+    var searchValue = document
+      .getElementById("toolSearch")
+      .value.toUpperCase()
+      .trim();
+
+    // Memastikan nilai input tidak kosong
+    if (searchValue) {
+      socket.emit("filterData", searchValue); // Kirim pencarian ke server jika ada input
+    } else {
+      socket.emit("filterData", ""); // Jika tidak ada input, kirim data tanpa filter
+    }
+  }
+
+  // Fungsi untuk melakukan scroll otomatis
+  function autoScroll() {
+    // Cek apakah sudah mencapai bagian bawah halaman
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
+      // Jika sudah sampai bawah, scroll kembali ke atas
+      window.scrollTo(0, 0); // Scroll ke atas
+    } else {
+      // Jika belum, scroll ke bawah sebanyak 100px
+      window.scrollBy(0, 680);
+    }
+  }
+
+  // Jalankan fungsi autoScroll setiap 10 detik (10000 ms)
+  setInterval(autoScroll, 30000);
 </script>

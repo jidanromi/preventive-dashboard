@@ -61,6 +61,7 @@ app.get("/jig", function (req, res) {
   });
 });
 
+let originalData = []; // Deklarasikan originalData di luar
 setInterval(function () {
   sql.connect(config, (err) => {
     if (err) {
@@ -119,10 +120,28 @@ setInterval(function () {
 }, interval);
 
 io.on("connection", function (socket) {
-  // console.log(socket);
+  console.log("Client connected");
+
+  // Tangani permintaan filter dari client
+  socket.on("filterData", (toolCode) => {
+    if (toolCode) {
+      // Filter data berdasarkan kode alat
+      const filteredData = originalData.filter((item) =>
+        item.CHR_TOOL_CODE.toUpperCase().includes(toolCode.toUpperCase())
+      );
+      socket.emit("data_preventive_jig", filteredData);
+    } else {
+      // Kirim data lengkap jika tidak ada filter
+      socket.emit("data_preventive_jig", originalData);
+    }
+  });
+
+  // Jika ada client yang terputus
+  socket.on("disconnect", () => {
+    console.log("Client disconnected");
+  });
 });
 
 server.listen(port, function () {
   console.log("running on:" + port);
 });
-
